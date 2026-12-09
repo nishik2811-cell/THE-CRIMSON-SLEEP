@@ -1,0 +1,104 @@
+# CI: build the game and run the data-structure unit tests on Linux, macOS and Windows.
+# Uses the same build entry points as players and developers: the Makefile (all three
+# systems) and CMakeLists.txt (Linux job), so a change that breaks either fails here.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SFML_VERSION: 3.0.2
+
+jobs:
+  linux:
+    name: Linux (Make + CMake)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxrandr-dev libxcursor-dev libxi-dev libudev-dev libgl1-mesa-dev libegl1-mesa-dev xvfb
+
+      # Ubuntu's apt has no SFML 3, so it's built from source once and cached.
+      - name: Cache SFML
+        id: sfml-cache
+        uses: actions/cache@v6
+        with:
+          path: sfml
+          key: sfml-${{ env.SFML_VERSION }}-${{ runner.os }}-ubuntu-24.04-shared-bundled
+
+      - name: Build SFML ${{ env.SFML_VERSION }}
+        if: steps.sfml-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch "$SFML_VERSION" https://github.com/SFML/SFML.git sfml-src
+          cmake -S sfml-src -B sfml-build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON \
+            -DSFML_USE_SYSTEM_DEPS=OFF -DSFML_BUILD_NETWORK=OFF -DCMAKE_INSTALL_PREFIX="$PWD/sfml"
+          cmake --build sfml-build -j"$(nproc)" --target install
+
+      - name: Build (Makefile)
+        run: make -j"$(nproc)" SFML_DIR="$PWD/sfml"
+
+      - name: Unit tests (Makefile)
+        run: make test
+
+      - name: Build and test (CMake)
+        run: |
+          cmake -S . -B cmake-build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/sfml"
+          cmake --build cmake-build -j"$(nproc)"
+          ctest --test-dir cmake-build --output-on-failure
+
+      - name: Smoke test (title screen renders)
+        run: |
+          CS_STATE=title CS_FRAMES=30 CS_SHOT="$RUNNER_TEMP/title.png" \
+            LD_LIBRARY_PATH="$PWD/sfml/lib" xvfb-run -a ./crimson_sleep
+          test -s "$RUNNER_TEMP/title.png"
+
+  macos:
+    name: macOS (Make)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install SFML
+        run: brew install sfml
+      - name: Build
+        run: make -j"$(sysctl -n hw.ncpu)" SFML_DIR="$(brew --prefix sfml)"
+      - name: Unit tests
+        run: make test
+
+  windows:
+    name: Windows (MSYS2 Make)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          cache: true   # caches the downloaded MSYS2 packages between runs
+          install: make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-sfml
+      - name: Build
+        run: make -j"$(nproc)"
+      - name: Unit tests
+        run: make test
