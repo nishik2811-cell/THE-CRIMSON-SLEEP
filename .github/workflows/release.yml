@@ -1,4 +1,4 @@
-# Builds the Windows and macOS ZIPs and attaches them to a GitHub release.
+# Builds the Linux, Windows and macOS ZIPs and attaches them to a GitHub release.
 # Runs when a release is published, or by hand:  gh workflow run release.yml -f tag=v1.0
 name: Release builds
 
@@ -19,6 +19,42 @@ env:
   TAG: ${{ github.event.release.tag_name || inputs.tag }}
 
 jobs:
+  linux:
+    # Older Ubuntu = older glibc, so the build also runs on older distros.
+    # Its apt has no SFML 3, so SFML is built from source (it bundles FreeType/FLAC/Vorbis itself).
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxrandr-dev libxcursor-dev libxi-dev libudev-dev libgl1-mesa-dev libegl1-mesa-dev zip
+      - name: Build SFML 3
+        run: |
+          git clone --depth 1 --branch 3.0.2 https://github.com/SFML/SFML.git sfml-src
+          cmake -S sfml-src -B sfml-build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_INSTALL_PREFIX="$PWD/sfml"
+          cmake --build sfml-build -j4 --target install
+      - name: Build
+        run: make -j4 SFML_DIR="$PWD/sfml"
+      - name: Package
+        run: |
+          D=TheCrimsonSleep-linux
+          mkdir -p $D/lib
+          cp crimson_sleep $D/
+          cp -r assets $D/
+          for l in graphics window audio system; do cp -L sfml/lib/libsfml-$l.so.3.0 $D/lib/; done
+          printf '#!/usr/bin/env bash\n# The Crimson Sleep - run the game from this folder.\ncd "$(dirname "$0")" || exit 1\nLD_LIBRARY_PATH="$PWD/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" exec ./crimson_sleep "$@"\n' > $D/play.sh
+          chmod +x $D/play.sh $D/crimson_sleep
+          zip -qry $D.zip $D
+      - name: Smoke test
+        run: |
+          sudo apt-get install -y xvfb
+          cd TheCrimsonSleep-linux && CS_STATE=title CS_FRAMES=30 CS_SHOT=/tmp/t.png xvfb-run -a ./play.sh && test -s /tmp/t.png
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" TheCrimsonSleep-linux.zip --clobber
+
   windows:
     runs-on: windows-latest
     defaults:
