@@ -7,6 +7,10 @@
 <p align="center"><i>some dreams don't let you wake up</i></p>
 
 <p align="center">
+  <a href="https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP/actions/workflows/ci.yml"><img src="https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+</p>
+
+<p align="center">
 A 2D pixel-art horror escape in <b>C++17 + SFML 3</b>. Every mechanic runs on a
 <b>hand-written data structure</b>, and a live console lets you watch them change while you play.
 </p>
