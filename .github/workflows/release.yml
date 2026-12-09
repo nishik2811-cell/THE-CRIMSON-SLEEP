@@ -32,7 +32,7 @@ jobs:
       - name: Build SFML 3
         run: |
           git clone --depth 1 --branch 3.0.2 https://github.com/SFML/SFML.git sfml-src
-          cmake -S sfml-src -B sfml-build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_INSTALL_PREFIX="$PWD/sfml"
+          cmake -S sfml-src -B sfml-build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DSFML_USE_SYSTEM_DEPS=OFF -DCMAKE_INSTALL_PREFIX="$PWD/sfml"
           cmake --build sfml-build -j4 --target install
       - name: Build
         run: make -j4 SFML_DIR="$PWD/sfml"

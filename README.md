@@ -15,7 +15,8 @@ A 2D pixel-art horror escape in <b>C++17 + SFML 3</b>. Every mechanic runs on a
   <a href="https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP/releases/latest/download/TheCrimsonSleep-windows.zip"><img src="https://img.shields.io/badge/Download-Windows-8b0000?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
   <a href="https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP/releases/latest/download/TheCrimsonSleep-macos.zip"><img src="https://img.shields.io/badge/Download-macOS-8b0000?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS"></a>
   <a href="https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP/releases/latest/download/TheCrimsonSleep-linux.zip"><img src="https://img.shields.io/badge/Download-Linux-8b0000?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux"></a><br>
-  <sub>Unzip, then run <b>crimson_sleep.exe</b> (Windows), <b>play.command</b> (macOS, Apple Silicon) or <code>./play.sh</code> (Linux).<br>
+  <sub>Ready to play on <b>Windows</b>, <b>macOS</b> and <b>Linux</b>, with nothing to install.<br>
+  Unzip, then run <b>crimson_sleep.exe</b> (Windows), <b>play.command</b> (macOS, Apple Silicon) or <code>./play.sh</code> (Linux).<br>
   On macOS, run <code>xattr -dr com.apple.quarantine TheCrimsonSleep-macos</code> once first, because the game isn't signed by Apple.</sub>
 </p>
 
@@ -320,7 +321,11 @@ The demo doubles as the game's end-to-end test: if a room couldn't be solved, th
 
 ## Build & run
 
-You need **SFML 3** (Graphics, Window, System, Audio) and a C++17 compiler.
+**Just want to play?** Grab a ready-made build from the [latest release](https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP/releases/latest).
+It runs on Windows, macOS (Apple Silicon) and Linux and carries its own libraries, so there's
+nothing to install. Every new release builds all three ZIPs automatically (`.github/workflows/release.yml`).
+
+To build it yourself, you need **SFML 3** (Graphics, Window, System, Audio) and a C++17 compiler.
 
 **The easy way: the launchers.** Each one builds what changed (so a `git pull` is picked up) and starts the game.
 
