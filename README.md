@@ -12,8 +12,11 @@ A 2D pixel-art horror escape in <b>C++17 + SFML 3</b>. Every mechanic runs on a
 </p>
 
 <p align="center">
-  <a href="https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP/releases/latest/download/TheCrimsonSleep-linux.zip"><img src="https://img.shields.io/badge/Download-Linux%20build-8b0000?style=for-the-badge&logo=linux&logoColor=white" alt="Download the Linux build"></a><br>
-  <sub>Unzip it and run <code>./play.sh</code>.</sub>
+  <a href="https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP/releases/latest/download/TheCrimsonSleep-windows.zip"><img src="https://img.shields.io/badge/Download-Windows-8b0000?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
+  <a href="https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP/releases/latest/download/TheCrimsonSleep-macos.zip"><img src="https://img.shields.io/badge/Download-macOS-8b0000?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS"></a>
+  <a href="https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP/releases/latest/download/TheCrimsonSleep-linux.zip"><img src="https://img.shields.io/badge/Download-Linux-8b0000?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux"></a><br>
+  <sub>Unzip, then run <b>crimson_sleep.exe</b> (Windows), <b>play.command</b> (macOS, Apple Silicon) or <code>./play.sh</code> (Linux).<br>
+  On macOS, run <code>xattr -dr com.apple.quarantine TheCrimsonSleep-macos</code> once first, because the game isn't signed by Apple.</sub>
 </p>
 
 ---

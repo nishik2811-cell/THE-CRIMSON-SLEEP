@@ -1,0 +1,74 @@
+# Builds the Windows and macOS ZIPs and attaches them to a GitHub release.
+# Runs when a release is published, or by hand:  gh workflow run release.yml -f tag=v1.0
+name: Release builds
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to upload to
+        required: true
+        default: v1.0
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: make zip mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-sfml
+      - name: Build
+        run: make -j4 LIBS="-lsfml-graphics -lsfml-window -lsfml-audio -lsfml-system -mwindows"
+      - name: Package
+        run: |
+          D=TheCrimsonSleep-windows
+          mkdir $D
+          cp crimson_sleep.exe $D/
+          cp -r assets $D/
+          # every DLL the game needs from the MSYS2 toolchain goes next to the .exe
+          ldd crimson_sleep.exe | awk '/ucrt64/ {print $3}' | xargs -I{} cp {} $D/
+          zip -qr $D.zip $D
+      - name: Upload
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" TheCrimsonSleep-windows.zip --clobber
+
+  macos:
+    runs-on: macos-latest   # Apple Silicon
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install SFML
+        run: brew install sfml dylibbundler
+      - name: Build
+        run: make -j4 SFML_DIR="$(brew --prefix sfml)"
+      - name: Package
+        run: |
+          D=TheCrimsonSleep-macos
+          mkdir -p $D/lib
+          cp crimson_sleep $D/
+          cp -r assets $D/
+          # copy SFML and its dependencies into lib/ and point the game at them
+          dylibbundler -of -b -x $D/crimson_sleep -d $D/lib -p @executable_path/lib/ -s "$(brew --prefix sfml)/lib"
+          # Apple Silicon refuses to run a binary whose signature was broken by the step above
+          codesign --force -s - $D/lib/*.dylib $D/crimson_sleep
+          printf '#!/bin/bash\ncd "$(dirname "$0")" && exec ./crimson_sleep\n' > $D/play.command
+          chmod +x $D/play.command $D/crimson_sleep
+          zip -qry $D.zip $D
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" TheCrimsonSleep-macos.zip --clobber
