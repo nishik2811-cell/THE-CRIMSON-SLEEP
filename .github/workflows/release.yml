@@ -24,7 +24,7 @@ jobs:
     # Its apt has no SFML 3, so SFML is built from source (it bundles FreeType/FLAC/Vorbis itself).
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -61,7 +61,7 @@ jobs:
       run:
         shell: msys2 {0}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -86,7 +86,7 @@ jobs:
   macos:
     runs-on: macos-latest   # Apple Silicon
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install SFML
         run: brew install sfml dylibbundler
       - name: Build

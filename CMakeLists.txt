@@ -14,6 +14,9 @@ target_link_libraries(crimson_sleep PRIVATE SFML::Graphics SFML::Window SFML::Sy
 add_executable(ds_tests tests/ds_tests.cpp)
 target_include_directories(ds_tests PRIVATE "${CMAKE_SOURCE_DIR}/src")
 
+enable_testing()
+add_test(NAME ds_tests COMMAND ds_tests)
+
 # Run the game from a folder that contains assets/
 add_custom_command(TARGET crimson_sleep POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/assets" "$<TARGET_FILE_DIR:crimson_sleep>/assets")
