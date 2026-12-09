@@ -11,6 +11,11 @@ A 2D pixel-art horror escape in <b>C++17 + SFML 3</b>. Every mechanic runs on a
 <b>hand-written data structure</b>, and a live console lets you watch them change while you play.
 </p>
 
+<p align="center">
+  <a href="https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP/releases/latest/download/TheCrimsonSleep-linux.zip"><img src="https://img.shields.io/badge/Download-Linux%20build-8b0000?style=for-the-badge&logo=linux&logoColor=white" alt="Download the Linux build"></a><br>
+  <sub>Unzip it and run <code>./play.sh</code>.</sub>
+</p>
+
 ---
 
 On **June 26, 1953**, ten people were murdered in a mansion. The house has slept in crimson ever since.
